@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace AtMycelia.HyphaTween
 {
     /// <summary>
@@ -11,9 +13,12 @@ namespace AtMycelia.HyphaTween
         // int.MinValue, so the AtMycelia root is guaranteed to exist by the time we run.
         public override int Priority => MaintenanceOrder.StartPriority;
 
-        public override void RunStartup()
+        public override IEnumerator RunStartup()
         {
+            // No yielding before this: the hierarchy has to be in place before
+            // the first scene loads
             RuntimeBootstrapper.EnsureHierarchy();
+            yield break;
         }
     }
     
