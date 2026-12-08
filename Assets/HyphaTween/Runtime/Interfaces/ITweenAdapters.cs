@@ -7,6 +7,7 @@ namespace AtMycelia.HyphaTween
     public interface ITransformTweenAdapter
     {
         ITweenHandle MoveTo(Transform target, Vector3 position, float duration);
+        ITweenHandle MoveLocalTo(Transform target, Vector3 localPosition, float duration);
         ITweenHandle ScaleTo(Transform target, Vector3 scale, float duration);
         ITweenHandle RotateTo(Transform target, Quaternion rotation, float duration);
         ITweenHandle RotateLocalTo(Transform target, Quaternion rotation, float duration);

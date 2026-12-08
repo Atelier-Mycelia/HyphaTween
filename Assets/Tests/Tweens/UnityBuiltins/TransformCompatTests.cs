@@ -20,6 +20,16 @@ namespace TweeningTests.BuiltinCompat
             TargetValue = new Vector3(1f, 2f, 3f)
         };
 
+        private static readonly TweenCase<Transform, Vector3> MoveLocalCase = new TweenCase<Transform, Vector3>
+        {
+            Name = "MoveLocalTo_Transform",
+            CreateTween = (adapter, t) => adapter.MoveLocalTo(t, new Vector3(1f, 2f, 3f), Duration),
+            GetValue = t => t.localPosition,
+            SetValue = (t, v) => t.localPosition = v,
+            CreateComponent = go => go.transform,
+            TargetValue = new Vector3(1f, 2f, 3f)
+        };
+
         private static readonly TweenCase<Transform, Quaternion> RotateCase = new TweenCase<Transform, Quaternion>
         {
             Name = "RotateTo_Transform",
@@ -46,6 +56,15 @@ namespace TweeningTests.BuiltinCompat
         {
             var comp = MoveCase.CreateComponent(_testGo);
             var handle = MoveCase.CreateTween(_adapter, comp);
+            Assert.IsInstanceOf<DefaultTweenHandle>(handle);
+            Assert.IsNotNull(((DefaultTweenHandle)handle).Tween);
+        }
+
+        [Test]
+        public void Handle_IsValid_MoveLocalTo_ForCoverage()
+        {
+            var comp = MoveLocalCase.CreateComponent(_testGo);
+            var handle = MoveLocalCase.CreateTween(_adapter, comp);
             Assert.IsInstanceOf<DefaultTweenHandle>(handle);
             Assert.IsNotNull(((DefaultTweenHandle)handle).Tween);
         }
@@ -165,6 +184,26 @@ namespace TweeningTests.BuiltinCompat
             // Use comparer to avoid the Vector3→double overload
             var vec3 = new Vector3EqualityComparer(Epsilon);
             Assert.That(actual, Is.EqualTo(expected).Using(vec3));
+        }
+
+        [UnityTest]
+        public IEnumerator MoveLocalTo_MovesRelativeToParent()
+        {
+            var parent = new GameObject("MoveLocalToParent").transform;
+            parent.position = new Vector3(10f, 20f, 30f);
+            parent.rotation = Quaternion.Euler(0f, 90f, 0f);
+            _testGo.transform.SetParent(parent, false);
+            var expected = new Vector3(4f, 5f, 6f);
+
+            // Replaces the MoveTo from SetUp, since both drive the position
+            _adapter.MoveLocalTo(_testGo.transform, expected, Duration);
+            yield return new WaitForSeconds(Duration + 0.05f);
+
+            var vec3 = new Vector3EqualityComparer(Epsilon);
+            Assert.That(_testGo.transform.localPosition, Is.EqualTo(expected).Using(vec3));
+
+            _testGo.transform.SetParent(null);
+            Object.DestroyImmediate(parent.gameObject);
         }
 
         [UnityTest]

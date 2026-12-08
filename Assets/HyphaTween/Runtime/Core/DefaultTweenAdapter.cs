@@ -73,6 +73,12 @@ namespace AtMycelia.HyphaTween
             return DefaultTweenHandle.From(tweenPos);
         }
 
+        public ITweenHandle MoveLocalTo(Transform target, Vector3 localPosition, float duration)
+        {
+            var tweenPos = TweenLocalPosition(target, target.localPosition, localPosition, duration);
+            return DefaultTweenHandle.From(tweenPos);
+        }
+
         public ITweenHandle ScaleTo(Transform target, Vector3 scale, float duration)
         {
             var tweenScale = TweenScale(target, target.localScale, scale, duration);
@@ -343,6 +349,21 @@ namespace AtMycelia.HyphaTween
                 endPos, duration, value =>
                 {
                     transform.position = value;
+                });
+
+            return result;
+        }
+
+        public Tween<Vector3> TweenLocalPosition(Transform transform, Vector3 startPos, Vector3 endPos,
+            float duration)
+        {
+            // Sharing MoveTo's ID is deliberate: both drive the same property, so the newer one
+            // should replace the older one rather than fight with it
+            string id = GenIDFor(transform, "Position");
+            Tween<Vector3> result = new Tween<Vector3>(transform, id, startPos,
+                endPos, duration, value =>
+                {
+                    transform.localPosition = value;
                 });
 
             return result;
